@@ -5,7 +5,7 @@ service cloud.firestore {
     match /users/{userId}/{document=**} {
       allow read, write: if request.auth != null
                          && request.auth.uid == userId
-                         && userId == '내_UID_붙여넣기';
+                         && userId == 'QRHSQGDq8teGoQwI9SUjJ0rVtNJ2';
     }
   }
 }
