@@ -2277,8 +2277,22 @@ function subscribeScope(force) {
     if (!(snap.metadata.fromCache && snap.empty)) phrReady = true;
     healCount('daily', phr.filter((p) => p.deck === 'daily'), snap.metadata);
     healCount('potter', phr.filter((p) => p.deck === 'potter'), snap.metadata);
+    if (!snap.metadata.fromCache) seedAudio();
     scheduleRender();
   }, onListenError));
+}
+// my-english-note: the phrases of the mp3 files in audio/ (seed-audio.json) go in once, on the first load from the server
+let seedTried = false;
+async function seedAudio() {
+  const key = 'myEnglishNote.seedAudio.v1';
+  try { if (seedTried || localStorage.getItem(key) === uid || phr.some((p) => p.id.startsWith('a_'))) return; } catch (e) { return; }
+  seedTried = true;
+  try {
+    const d = await (await fetch('seed-audio.json', { cache: 'no-store' })).json();
+    importData(d);
+    try { localStorage.setItem(key, uid); } catch (e) { /* private mode */ }
+    toast('음성 표현 ' + d.phrases.length + '개를 넣었어요');
+  } catch (err) { console.error(err); seedTried = false; }
 }
 async function migratePhrases() {
   const key = 'englishNote.phrNb.v1';
