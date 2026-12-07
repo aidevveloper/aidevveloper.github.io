@@ -1,6 +1,6 @@
 {
-  "name": "한국어공부",
-  "short_name": "한국어공부",
+  "name": "Korean Study",
+  "short_name": "Korean Study",
   "start_url": "./#words",
   "scope": "./",
   "display": "standalone",
