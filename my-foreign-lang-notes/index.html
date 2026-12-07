@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Language Notes</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  :root { --wood: #d9c58f; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px;
+    background-color: var(--wood);
+    background-image:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.10) 0 2px, transparent 2px 46px),
+      repeating-linear-gradient(90deg, rgba(120,90,30,.10) 0 1px, transparent 1px 23px),
+      repeating-linear-gradient(90deg, transparent 0 60px, rgba(150,115,50,.12) 60px 64px, transparent 64px 92px),
+      linear-gradient(90deg, #dcc994, #d4bf86 30%, #ddcb97 60%, #d2bc82);
+    font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
+  }
+  .board { display: flex; gap: clamp(24px, 6vw, 56px); flex-wrap: wrap; justify-content: center; }
+  .note {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    width: clamp(140px, 38vw, 220px); aspect-ratio: 1; text-decoration: none; color: #111;
+    font-size: clamp(34px, 9vw, 52px); letter-spacing: .5px;
+    box-shadow: 2px 10px 14px rgba(60,40,10,.35), inset 0 -18px 24px rgba(0,0,0,.06);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .note:hover, .note:focus-visible { transform: translateY(-4px) rotate(0deg) scale(1.04); box-shadow: 4px 16px 22px rgba(60,40,10,.4); outline: none; }
+  .note:active { transform: scale(.98); }
+  .en { background: linear-gradient(160deg, #e2559f, #d43f8c); transform: rotate(-4deg); }
+  .ko { background: linear-gradient(160deg, #d6ee52, #c3e03c); transform: rotate(5deg); }
+  .ko::after {   /* curled lower-left corner */
+    content: ''; position: absolute; left: 0; bottom: 0; width: 28%; height: 14%;
+    background: linear-gradient(20deg, #a9c42a 40%, rgba(0,0,0,0) 41%);
+  }
+  .pin { position: absolute; top: 6%; width: 22px; height: 22px; border-radius: 50%; }
+  .pin::after { content: ''; position: absolute; left: 9px; top: 18px; width: 3px; height: 14px; background: #999; border-radius: 2px; transform: rotate(12deg); }
+  .en .pin { left: 50%; background: radial-gradient(circle at 35% 35%, #8fb6ff, #2257c9 70%); }
+  .ko .pin { left: 24%; background: radial-gradient(circle at 35% 35%, #777, #111 70%); }
+</style>
+</head>
+<body>
+  <main class="board" aria-label="공부할 언어 고르기">
+    <a class="note en" href="../my-english-note/"><span class="pin" aria-hidden="true"></span>English</a>
+    <a class="note ko" href="../my-korean-note/"><span class="pin" aria-hidden="true"></span>Korean</a>
+  </main>
+</body>
+</html>
