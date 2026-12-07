@@ -85,7 +85,8 @@ input[type=search]::-webkit-search-decoration{-webkit-appearance:none}
 .act-noted{display:inline-flex;align-items:center;gap:6px}
 .nb-tag{white-space:nowrap}
 
-.cover-btn{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:45;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.covers{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:45;display:flex;gap:8px}
+.cover-btn{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 body:not([data-view=words]) .cover-btn{display:none}
 body:has(.quick:focus-within) .cover-btn,body.sheet-open .cover-btn{display:none}
 
@@ -434,6 +435,8 @@ body.signed-in[data-view=phrases]:not(.sheet-open) .cover-btn,body.signed-in[dat
 .hide-en .pitem:not(.peek) .mask{color:transparent!important;background:#e6e9ed;border-radius:4px;cursor:pointer;user-select:none;-webkit-user-select:none}
 .hide-en .pitem:not(.peek) .mask *{color:transparent!important;background:none!important}
 .hide-en .pitem:not(.peek) .mask:hover{background:#dce1e6}
+.hide-mean .item:not(.peekm) .ko,.hide-mean .pitem:not(.peekm) .pko{color:transparent!important;background:#e6e9ed;border-radius:4px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.hide-mean .item:not(.peekm) .ko *,.hide-mean .pitem:not(.peekm) .pko *{color:transparent!important;background:none!important}
 
 .phead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;margin:0 -8px;padding:0 8px 7px 30px;border-bottom:1.5px solid #d0d7de;font-size:12.5px;font-weight:600;color:var(--muted)}
 .chap{margin-top:30px}
@@ -572,7 +575,6 @@ body:not(.signed-in) .cover-btn{display:none}
     <nav class="tabs" aria-label="Switch view">
       <button class="tab" data-view="words" aria-current="page"><span class="tab-label">Words</span></button>
       <button class="tab" data-view="phrases"><span class="tab-label">Expressions</span></button>
-      <button class="tab" data-view="potter"><span class="tab-label">Harry Potter</span></button>
       <button class="tab" data-view="today"><span class="tab-label">Today 4</span></button>
       <button class="tab" data-view="review"><span class="tab-label">Review</span></button>
       <span class="tab-sep" aria-hidden="true"></span>
@@ -716,7 +718,7 @@ body:not(.signed-in) .cover-btn{display:none}
   </main>
 </div>
 
-<button type="button" class="cover-btn" id="coverBtn" aria-pressed="false"><span class="cover-ico" aria-hidden="true"></span><span class="cover-label" id="coverLabel">Hide Korean</span></button>
+<div class="covers"><button type="button" class="cover-btn" id="coverMeanBtn" aria-pressed="false"><span class="cover-ico" aria-hidden="true"></span><span class="cover-label" id="coverMeanLabel">Hide English</span></button><button type="button" class="cover-btn" id="coverBtn" aria-pressed="false"><span class="cover-ico" aria-hidden="true"></span><span class="cover-label" id="coverLabel">Hide Korean</span></button></div>
 
 <div class="sheet-back" id="sheetBack" hidden>
   <form class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" autocomplete="off">
@@ -807,7 +809,7 @@ const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 let state = { notebooks: [], items: [], diary: [] };
 let phr = [], phrReady = false, phrMigrating = false;
-const ui = { view: 'words', filter: 'all', q: '', sort: 'new', limit: 80, deck: 'redblue', order: 'shuffle', sel: null, hideEn: false };
+const ui = { view: 'words', filter: 'all', q: '', sort: 'new', limit: 80, deck: 'redblue', order: 'shuffle', sel: null, hideEn: false, hideMean: false };
 const peeks = new Set();
 let A = null, F = null, auth = null, db = null, uid = null, userEmail = '';
 let nbReady = false, nbFromServer = false, itemsReady = false, diaryReady = false;
@@ -1068,7 +1070,7 @@ function renderAll() {
 }
 
 const nbPop = $('#nbPop'), nbBtn = $('#nbBtn');
-const NB_COUNTS = [['words', 'words'], ['daily', 'Expressions'], ['potter', 'Harry Potter'], ['diaries', 'Diary']];
+const NB_COUNTS = [['words', 'words'], ['daily', 'Expressions'], ['diaries', 'Diary']];
 function nbCounts(list) {
   const parts = NB_COUNTS.map(([k, label]) => [label, list.reduce((s, n) => s + (n[k] || 0), 0)]).filter(([, c]) => c > 0);
   return parts.length ? parts.map(([label, c]) => label + ' ' + c).join(', ') : 'empty';
@@ -1133,7 +1135,7 @@ $('#nbNew').addEventListener('click', () => {
   write([{ t: 'set', ref: rNb(nb.id), data: { name: '', created: nb.created, words: 0, diaries: 0 } }], 'Could not create a new notebook');
   const prevSel = ui.sel;
   selectNb(nb.id); setNbPop(false);
-  undoable('New notebook started. Words, expressions, Harry Potter and diary entries you add now go here.', [{ t: 'del', ref: rNb(nb.id) }], () => {
+  undoable('New notebook started. Words, expressions and diary entries you add now go here.', [{ t: 'del', ref: rNb(nb.id) }], () => {
     state.notebooks = state.notebooks.filter((n) => n.id !== nb.id);
     selectNb(prevSel && prevSel !== nb.id ? prevSel : latestNb().id);
   });
@@ -1326,6 +1328,23 @@ function setHide(on) {
   if (on) toast('Tap hidden Korean to reveal it one by one');
 }
 $('#coverBtn').addEventListener('click', () => setHide(!ui.hideEn));
+// my-korean-note: Hide English -- the meaning column, as Hide Korean does the Korean one
+function setHideMean(on) {
+  ui.hideMean = on;
+  document.querySelectorAll('.peekm').forEach((el) => el.classList.remove('peekm'));
+  document.body.classList.toggle('hide-mean', on);
+  $('#coverMeanBtn').setAttribute('aria-pressed', String(on));
+  $('#coverMeanLabel').textContent = on ? 'Show English' : 'Hide English';
+  if (on) toast('Tap hidden English to reveal it one by one');
+}
+$('#coverMeanBtn').addEventListener('click', () => setHideMean(!ui.hideMean));
+document.addEventListener('click', (e) => {
+  if (!ui.hideMean) return;
+  const m = e.target.closest('.item .ko, .pitem .pko');
+  if (!m) return;
+  e.stopPropagation(); e.preventDefault();
+  m.closest('.item, .pitem').classList.toggle('peekm');
+}, true);
 
 function addItem(force) {
   if (!state.notebooks.length) { toast('Preparing the notebook. Please tap again shortly.'); return; }
@@ -2073,7 +2092,7 @@ document.querySelectorAll('[data-try]').forEach((b) => b.addEventListener('click
 }));
 
 const TODAY_KEY = 'koreanNote.today.v1';
-const TODAY_SECS = [['words', 'Words'], ['daily', 'Expressions'], ['potter', 'Harry Potter']];
+const TODAY_SECS = [['words', 'Words'], ['daily', 'Expressions']];
 const tShown = new Set();
 const dayKey = () => ymd(Date.now());
 let today = { uid: null, day: '', n: {}, ids: {} };
@@ -2194,7 +2213,7 @@ $('#view-today').addEventListener('click', (e) => {
 });
 
 function setView(v) {
-  if (!['words', 'phrases', 'potter', 'today', 'review', 'diary'].includes(v)) v = 'words';
+  if (!['words', 'phrases', 'today', 'review', 'diary'].includes(v)) v = 'words';
   ui.view = v;
   document.body.dataset.view = v;
   document.querySelectorAll('.tab').forEach((t) => { if (t.dataset.view === v) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
@@ -2285,11 +2304,14 @@ function subscribeScope(force) {
 // my-korean-note: the phrases of the mp3 files in audio/ (seed-audio.json) go in once, on the first load from the server
 let seedTried = false;
 async function seedAudio() {
-  const key = 'myKoreanNote.seedAudio.v1';
-  try { if (seedTried || localStorage.getItem(key) === uid || phr.some((p) => p.id.startsWith('a_'))) return; } catch (e) { return; }
+  // v2 (2026-12-07): the book topics in pieces of 1-2 sentences (b_*); the 42 whole topics of v1 (a_k*) go away
+  const key = 'myKoreanNote.seedAudio.v2';
+  try { if (seedTried || localStorage.getItem(key) === uid || phr.some((p) => p.id.startsWith('b_'))) return; } catch (e) { return; }
   seedTried = true;
   try {
     const d = await (await fetch('seed-audio.json', { cache: 'no-store' })).json();
+    const old = phr.filter((p) => /^a_k\d/.test(p.id));
+    if (old.length) write(old.map((p) => ({ t: 'del', ref: rPhr(p.id) })));
     importData(d);
     try { localStorage.setItem(key, uid); } catch (e) { /* private mode */ }
     toast('Added ' + d.phrases.length + ' audio phrases');

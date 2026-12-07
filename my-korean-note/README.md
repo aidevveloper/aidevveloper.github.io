@@ -16,6 +16,6 @@ My Korean study site (GitHub Pages + Firebase). A copy of `my-english-note` with
 
 ## Book topics (시사용어)
 
-`seed-audio.json` holds 42 topics transcribed from the book photos (with English), each with `audio/kNNN_m.mp3` /
-`kNNN_f.mp3` (edge-tts: ko-KR-InJoonNeural / ko-KR-SunHiNeural). They go into Expressions (source "Book") on the
+`seed-audio.json` holds the 42 book topics in 538 pieces of 1-2 sentences (with English), each with `audio/kNNN_cc_m.mp3` /
+`kNNN_cc_f.mp3` (edge-tts: ko-KR-InJoonNeural / ko-KR-SunHiNeural). They go into Expressions (source "Book") on the
 first login. The photos (`pictures/`) are git-ignored and never pushed.
