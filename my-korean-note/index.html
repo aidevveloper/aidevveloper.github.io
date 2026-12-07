@@ -1934,9 +1934,18 @@ function renderPhrases(deck) {
   }
   let arr = base.filter((p) => pmatch(p, s.f) && ptext(p, s.q));
   if (deck === 'daily') {
-    arr.sort((a, b) => b.created - a.created);
+    // my-korean-note: the book's pieces (b_kNNN_cc) stay in the book's order, one topic after another under its own
+    // heading -- never mixed by date; your own expressions come first, newest on top
+    const bookKey = (p) => (/^b_(k\d+[a-z]?)_\d+$/.exec(p.id) || [])[1];
+    const own = arr.filter((p) => !bookKey(p)).sort((a, b) => b.created - a.created);
+    const book = arr.filter(bookKey).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    const groups = [];
+    book.forEach((p) => { const k = bookKey(p), g = groups[groups.length - 1]; if (g && g.k === k) g.items.push(p); else groups.push({ k, title: (p.note || '').replace(/\s*\(\d+\/\d+\)\s*$/, ''), items: [p] }); });
+    const head = '<li class="phead" aria-hidden="true"><span>Meaning</span><span>Korean</span></li>';
     wrap.innerHTML = arr.length
-      ? '<ol class="plist"><li class="phead" aria-hidden="true"><span>Meaning</span><span>Korean</span></li>' + arr.map(pitemHTML).join('') + '</ol>'
+      ? (own.length ? '<ol class="plist">' + head + own.map(pitemHTML).join('') + '</ol>' : '') +
+        groups.map((g, i) => '<section class="chap"><div class="ch-head"><h2 class="ch-title">' + esc(g.title) + '</h2><span class="ch-n">' + g.items.length + '</span></div>' +
+          '<ol class="plist">' + (i === 0 && !own.length ? head : '') + g.items.map(pitemHTML).join('') + '</ol></section>').join('')
       : '';
   } else {
     const chs = [...new Set(base.map((p) => p.ch))].sort((a, b) => b - a);
