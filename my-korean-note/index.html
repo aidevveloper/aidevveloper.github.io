@@ -756,7 +756,7 @@ body:not(.signed-in) .cover-btn{display:none}
       <label class="s-field"><span class="s-label">Chapter</span><input id="pCh" type="number" min="1" inputmode="numeric"></label>
       <label class="s-field"><span class="s-label">Source</span><select id="pSrcP"><option value="WP">WP (Weekly Phrases)</option><option value="Li">Li (Listening)</option><option value="BK">BK (Book Club)</option></select></label>
     </div>
-    <label class="s-field ps-daily"><span class="s-label">Source</span><select id="pSrcD"><option value="빨모쌤">빨모쌤</option><option value="Daily">Daily</option></select></label>
+    <label class="s-field ps-daily"><span class="s-label">Source</span><select id="pSrcD"><option value="Book">Book (시사용어)</option><option value="빨모쌤">빨모쌤</option><option value="Daily">Daily</option></select></label>
     <label class="s-field"><span class="s-label">Meaning (one line per sentence)</span><textarea id="pKo" rows="2"></textarea></label>
     <label class="s-field"><span class="s-label">Korean (one line each, same order as the meaning; **bold** works)</span><textarea id="pEn" lang="ko" rows="2"></textarea></label>
     <label class="s-field"><span class="s-label">Note</span><textarea id="pNote" rows="1"></textarea></label>
@@ -1786,9 +1786,9 @@ $('#importFile').addEventListener('change', (e) => {
 });
 
 const SRC_ORDER = { WP: 0, Li: 1, BK: 2 };
-const SRC_NAME = { WP: 'Weekly Phrases', Li: 'Listening', BK: 'Book Club', '빨모쌤': '빨모쌤', Daily: 'Daily' };
+const SRC_NAME = { WP: 'Weekly Phrases', Li: 'Listening', BK: 'Book Club', Book: 'Book (시사용어)', '빨모쌤': '빨모쌤', Daily: 'Daily' };
 const PF = {
-  daily: [['all', 'All', ''], ['빨모쌤', '빨모쌤', 'src'], ['Daily', 'Daily', 'src'], ['red', 'Red dot', 'red'], ['blue', 'Blue dot', 'blue'], ['unnoted', 'Not copied', 'unnoted']],
+  daily: [['all', 'All', ''], ['Book', 'Book (시사용어)', 'src'], ['빨모쌤', '빨모쌤', 'src'], ['Daily', 'Daily', 'src'], ['red', 'Red dot', 'red'], ['blue', 'Blue dot', 'blue'], ['unnoted', 'Not copied', 'unnoted']],
   potter: [['all', 'All', ''], ['WP', 'WP', 'src'], ['Li', 'Li', 'src'], ['BK', 'BK', 'src'], ['red', 'Red dot', 'red'], ['blue', 'Blue dot', 'blue'], ['unnoted', 'Not copied', 'unnoted']],
 };
 const pui = { daily: { f: 'all', q: '' }, potter: { f: 'all', ch: 'all', q: '' } };
@@ -2278,6 +2278,7 @@ function subscribeScope(force) {
     if (!(snap.metadata.fromCache && snap.empty)) phrReady = true;
     healCount('daily', phr.filter((p) => p.deck === 'daily'), snap.metadata);
     healCount('potter', phr.filter((p) => p.deck === 'potter'), snap.metadata);
+    if (!snap.metadata.fromCache) seedAudio();   // the book topics of audio/ (seed-audio.json), once
     scheduleRender();
   }, onListenError));
 }
