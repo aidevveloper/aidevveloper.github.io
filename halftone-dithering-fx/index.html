@@ -60,8 +60,8 @@
   <p class="lead">Hover a clip (or tap “original”) to see the source under the dots. The controls change every clip at once.</p>
 
   <div class="controls">
-    <label>Cell <input id="c-grid" type="range" min="4" max="40" value="10"> <span id="v-grid">10</span>px</label>
-    <label>Mark <input id="c-mark" type="range" min="10" max="100" value="70"> <span id="v-mark">70</span></label>
+    <label>Cell <input id="c-grid" type="range" min="4" max="40" value="4"> <span id="v-grid">4</span>px</label>
+    <label>Mark <input id="c-mark" type="range" min="10" max="100" value="100"> <span id="v-mark">100</span></label>
     <label>Shape <select id="c-shape"><option>circle</option><option>square</option></select></label>
     <label>Dither <select id="c-dither"><option>none</option><option>bayer4</option><option>bayer8</option><option>grain</option><option>noise</option></select></label>
     <label>Motion <select id="c-motion"><option>off</option><option>pulse</option><option>radial</option><option>sweep</option><option>interference</option><option>scan</option></select></label>
@@ -94,7 +94,7 @@
     const card = document.createElement("div");
     card.className = "card";
     card.innerHTML = `<div class="stage">
-        <halftone-fx src="assets/${file}" grid="10" shape="circle" threshold="8" mark-size="70"
+        <halftone-fx src="assets/${file}" grid="4" shape="circle" threshold="8" mark-size="100"
                      brightness="10" dot-color="#ff3110" background="#ffffff"></halftone-fx>
         <video src="assets/${file}" muted loop playsinline preload="none"></video>
       </div>
