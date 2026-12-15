@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MapAnything Outputs</title>
+<style>
+  :root { --bg: #ffffff; --ink: #1f2937; --muted: #6b7280; --line: #e5e7eb; --sel: #2563eb; --card: #f9fafb; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #111318; --ink: #e5e7eb; --muted: #9ca3af; --line: #2a2f3a; --sel: #60a5fa; --card: #1a1d24; } }
+  :root[data-theme="dark"] { --bg: #111318; --ink: #e5e7eb; --muted: #9ca3af; --line: #2a2f3a; --sel: #60a5fa; --card: #1a1d24; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 40px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  #view { position: relative; width: 100%; aspect-ratio: 16 / 10; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  #view canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #status { position: absolute; inset: 0; display: grid; place-items: center; color: #6b7280; font-size: 14px; pointer-events: none; }
+  #label { position: absolute; left: 12px; top: 10px; background: rgba(255,255,255,.85); color: #1f2937; padding: 3px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+  #hint { position: absolute; right: 12px; bottom: 10px; color: #6b7280; font-size: 12px; }
+  .thumbs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 16px; }
+  .thumbs button { border: 2px solid transparent; padding: 0; border-radius: 8px; overflow: hidden; cursor: pointer; background: var(--card); width: 132px; }
+  .thumbs button.sel { border-color: var(--sel); }
+  .thumbs img { display: block; width: 100%; height: 74px; object-fit: cover; }
+  .thumbs span { display: block; font-size: 11px; color: var(--muted); padding: 3px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .note { color: var(--muted); font-size: 13px; margin-top: 18px; }
+  @media (max-width: 600px) { .thumbs button { width: calc(50% - 5px); } #view { aspect-ratio: 4 / 5; } }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<main>
+  <h1>MapAnything Outputs</h1>
+  <p class="sub">Metric 3D reconstruction with MapAnything (images only). Drag to rotate, scroll to zoom, right-drag to pan. Pick a scene below.</p>
+  <div id="view"><div id="label"></div><div id="status">Loading…</div><div id="hint">drag · scroll · right-drag</div></div>
+  <div class="thumbs" id="thumbs"></div>
+  <p class="note">Model: facebook/map-anything · inputs: CCTV frames (1920×1080) and a phone video · meshes thinned for the web.</p>
+</main>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+const box = document.getElementById("view"), statusEl = document.getElementById("status"), label = document.getElementById("label");
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace;   // vertex colours are stored as sRGB bytes; show them as they are
+box.prepend(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xffffff);
+const cam = new THREE.PerspectiveCamera(50, 1, 0.01, 2000);
+const ctl = new OrbitControls(cam, renderer.domElement);
+ctl.enableDamping = true; ctl.autoRotate = true; ctl.autoRotateSpeed = 0.6;
+ctl.addEventListener("start", () => { ctl.autoRotate = false; });
+const loader = new GLTFLoader();
+let current = null, token = 0;
+
+function resize() { const w = box.clientWidth, h = box.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(box); resize();
+
+async function show(s, btn) {
+  const my = ++token;
+  document.querySelectorAll(".thumbs button").forEach(b => b.classList.toggle("sel", b === btn));
+  statusEl.textContent = "Loading…"; label.textContent = s.title;
+  try {
+    const g = await loader.loadAsync(s.glb);
+    if (my !== token) return;
+    if (current) { scene.remove(current); current.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); }
+    current = g.scene;
+    current.traverse(o => { if (o.isMesh) o.material = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }); });
+    scene.add(current);
+    // frame it: look from the first camera's side (+z), a little above, at the middle 90% of the points
+    const pos = []; current.traverse(o => { if (o.isMesh) { const a = o.geometry.attributes.position; for (let i = 0; i < a.count; i += 50) pos.push(new THREE.Vector3().fromBufferAttribute(a, i)); } });
+    const q = (arr, f) => { const v = [...arr].sort((x, y) => x - y); return v[Math.floor(f * (v.length - 1))]; };
+    const ctr = new THREE.Vector3(q(pos.map(p => p.x), .5), q(pos.map(p => p.y), .5), q(pos.map(p => p.z), .5));
+    const r = q(pos.map(p => p.distanceTo(ctr)), .9) || 1;
+    ctl.target.copy(ctr);
+    cam.position.copy(ctr).add(new THREE.Vector3(0, r * 0.45, r * 1.7));
+    cam.near = r / 200; cam.far = r * 50; cam.updateProjectionMatrix();
+    ctl.autoRotate = true; ctl.update();
+    statusEl.textContent = "";
+  } catch (e) { statusEl.textContent = "Could not load " + s.glb; }
+}
+
+const scenes = await (await fetch("scenes.json")).json();
+const strip = document.getElementById("thumbs");
+scenes.forEach((s, i) => {
+  const b = document.createElement("button");
+  b.innerHTML = `<img src="${s.thumb}" alt=""><span></span>`;
+  b.querySelector("span").textContent = s.title; b.title = s.title;
+  b.onclick = () => show(s, b);
+  strip.append(b);
+  if (i === 0) show(s, b);
+});
+(function loop() { requestAnimationFrame(loop); ctl.update(); renderer.render(scene, cam); })();
+</script>
+</body>
+</html>

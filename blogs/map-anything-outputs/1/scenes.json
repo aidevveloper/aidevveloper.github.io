@@ -1,0 +1,72 @@
+[
+ {
+  "name": "station_0940",
+  "title": "Station · 7 cameras · 09:40",
+  "glb": "scenes/station_0940.glb",
+  "thumb": "thumbs/station_0940.jpg",
+  "views": 7
+ },
+ {
+  "name": "station_1400",
+  "title": "Station · 7 cameras · 14:00",
+  "glb": "scenes/station_1400.glb",
+  "thumb": "thumbs/station_1400.jpg",
+  "views": 7
+ },
+ {
+  "name": "cam1",
+  "title": "cam1 · single image",
+  "glb": "scenes/cam1.glb",
+  "thumb": "thumbs/cam1.jpg",
+  "views": 1
+ },
+ {
+  "name": "cam2",
+  "title": "cam2 · single image",
+  "glb": "scenes/cam2.glb",
+  "thumb": "thumbs/cam2.jpg",
+  "views": 1
+ },
+ {
+  "name": "cam6",
+  "title": "cam6 · single image",
+  "glb": "scenes/cam6.glb",
+  "thumb": "thumbs/cam6.jpg",
+  "views": 1
+ },
+ {
+  "name": "cam10",
+  "title": "cam10 · single image",
+  "glb": "scenes/cam10.glb",
+  "thumb": "thumbs/cam10.jpg",
+  "views": 1
+ },
+ {
+  "name": "cam12",
+  "title": "cam12 · single image",
+  "glb": "scenes/cam12.glb",
+  "thumb": "thumbs/cam12.jpg",
+  "views": 1
+ },
+ {
+  "name": "cam14",
+  "title": "cam14 · single image",
+  "glb": "scenes/cam14.glb",
+  "thumb": "thumbs/cam14.jpg",
+  "views": 1
+ },
+ {
+  "name": "cam15",
+  "title": "cam15 · single image",
+  "glb": "scenes/cam15.glb",
+  "thumb": "thumbs/cam15.jpg",
+  "views": 1
+ },
+ {
+  "name": "office",
+  "title": "Office · phone video (28 frames)",
+  "glb": "scenes/office.glb",
+  "thumb": "thumbs/office.jpg",
+  "views": 28
+ }
+]
