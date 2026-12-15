@@ -1,0 +1,151 @@
+[
+ {
+  "name": "cam14",
+  "title": "cam14 \u00b7 30 frames (median), cars removed",
+  "glb": "scenes/cam14.glb",
+  "thumb": "thumbs/cam14.jpg",
+  "view": {
+   "pos": [
+    0,
+    0,
+    0.01
+   ],
+   "target": [
+    0,
+    0,
+    -11.020471572875977
+   ]
+  }
+ },
+ {
+  "name": "cam2",
+  "title": "cam2 \u00b7 30 frames (median), cars removed",
+  "glb": "scenes/cam2.glb",
+  "thumb": "thumbs/cam2.jpg",
+  "view": {
+   "pos": [
+    0,
+    0,
+    0.01
+   ],
+   "target": [
+    0,
+    0,
+    -7.784660339355469
+   ]
+  }
+ },
+ {
+  "name": "cam6",
+  "title": "cam6 \u00b7 30 frames (median), cars removed",
+  "glb": "scenes/cam6.glb",
+  "thumb": "thumbs/cam6.jpg",
+  "view": {
+   "pos": [
+    0,
+    0,
+    0.01
+   ],
+   "target": [
+    0,
+    0,
+    -13.828648567199707
+   ]
+  }
+ },
+ {
+  "name": "cam15",
+  "title": "cam15 \u00b7 30 frames (median), cars removed",
+  "glb": "scenes/cam15.glb",
+  "thumb": "thumbs/cam15.jpg",
+  "view": {
+   "pos": [
+    0,
+    0,
+    0.01
+   ],
+   "target": [
+    0,
+    0,
+    -8.885597229003906
+   ]
+  }
+ },
+ {
+  "name": "cam1",
+  "title": "cam1 \u00b7 30 frames (median), cars removed",
+  "glb": "scenes/cam1.glb",
+  "thumb": "thumbs/cam1.jpg",
+  "view": {
+   "pos": [
+    0,
+    0,
+    0.01
+   ],
+   "target": [
+    0,
+    0,
+    -11.008039474487305
+   ]
+  }
+ },
+ {
+  "name": "cam10",
+  "title": "cam10 \u00b7 30 frames (median), cars removed",
+  "glb": "scenes/cam10.glb",
+  "thumb": "thumbs/cam10.jpg",
+  "view": {
+   "pos": [
+    0,
+    0,
+    0.01
+   ],
+   "target": [
+    0,
+    0,
+    -11.183555603027344
+   ]
+  }
+ },
+ {
+  "name": "cam12",
+  "title": "cam12 \u00b7 30 frames (median), cars removed",
+  "glb": "scenes/cam12.glb",
+  "thumb": "thumbs/cam12.jpg",
+  "view": {
+   "pos": [
+    0,
+    0,
+    0.01
+   ],
+   "target": [
+    0,
+    0,
+    -12.402190208435059
+   ]
+  }
+ },
+ {
+  "name": "station",
+  "title": "Station \u00b7 7 cameras merged (experimental) \u00b7 210 views / 1,050 frames",
+  "glb": "scenes/station.glb",
+  "thumb": "thumbs/station.jpg",
+  "view": {
+   "pos": [
+    -7.762673155506745,
+    43.41613095940247,
+    8.060506705462004
+   ],
+   "target": [
+    5.076213638297958,
+    0.5496712438185147,
+    1.1731932795308415
+   ],
+   "up": [
+    0.2008413395587063,
+    0.9324337838034638,
+    0.30038308065904745
+   ]
+  }
+ }
+]
