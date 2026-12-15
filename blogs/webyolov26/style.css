@@ -92,3 +92,11 @@ dl.kv a, .note a, footer a { color: var(--accent); }
 .modes button:hover { border-color: var(--accent); }
 .modes button.on { border: 2px solid var(--accent); padding: 11px 13px; }
 .modes button.on b { color: var(--accent); }
+/* task tabs (Run page) */
+.tasks { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.tasks button { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink2); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.tasks button:hover { border-color: var(--accent); color: var(--ink); }
+.tasks button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.tasks button:disabled { cursor: default; }
+.scale { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink2); }
+.scale i { flex: 1; height: 10px; border-radius: 999px; }

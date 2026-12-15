@@ -1,7 +1,7 @@
-// Export page: talks to webyolo-agent on 127.0.0.1:17860 (runs on this PC), which exports best.pt on this PC's GPU
+// Export page: talks to webyolo-agent on 127.0.0.1:17860 (runs on this PC), which exports MIT-YOLO .pth weights on this PC's GPU
 "use strict";
 const AGENT = "http://127.0.0.1:17860";
-const WHEEL = new URL("agent/webyolo_agent-0.3.0-py3-none-any.whl", location.href).href;
+const WHEEL = new URL("agent/webyolo_agent-0.4.0-py3-none-any.whl", location.href).href;
 const ZIP = new URL("agent/webyolov26-export.zip", location.href).href;
 const $ = (id) => document.getElementById(id);
 let agent = null, file = null, job = null, os = /Win/.test(navigator.platform) ? "win" : "linux";
@@ -19,24 +19,24 @@ function browserGpu() {
 
 // ---- install commands
 const CMDS = {
-  linux: [["1. PyTorch (CUDA build), once", "pip install torch --index-url https://download.pytorch.org/whl/cu128"],
+  linux: [["1. PyTorch (CUDA build), once", "pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128"],
           ["2. the agent, once", `pip install ${WHEEL}`],
           ["3. start it (every time)", "webyolo-agent"]],
-  win: [["1. PyTorch (CUDA build), once", "py -m pip install torch --index-url https://download.pytorch.org/whl/cu128"],
+  win: [["1. PyTorch (CUDA build), once", "py -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128"],
         ["2. the agent, once", `py -m pip install ${WHEEL}`],
         ["3. start it (every time)", "py -m webyolo_agent"]],
 };
 const OFFLINE = {
   linux: [["1. unzip and go into the folder", "unzip webyolov26-export.zip && cd webyolov26-export"],
-          ["2. install, once", "pip install torch --index-url https://download.pytorch.org/whl/cu128\npip install -r requirements.txt"],
+          ["2. install, once", "pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128\npip install -r requirements.txt"],
           ["3. check the GPU and libraries", "python export.py --info"],
-          ["4. export (output: ./exported)", "python export.py --weights /path/to/best.pt"],
-          ["5. run the engine", "cd exported\npython run.py --model best.engine --source image.jpg"]],
+          ["4. export (output: ./exported)", "python export.py --weights /path/to/yolo26n_coco.pth"],
+          ["5. run the engine", "cd exported\npython run.py --model yolo26n_coco.engine --source image.jpg"]],
   win: [["1. unzip and go into the folder", "Expand-Archive webyolov26-export.zip .; cd webyolov26-export"],
-        ["2. install, once", "py -m pip install torch --index-url https://download.pytorch.org/whl/cu128\npy -m pip install -r requirements.txt"],
+        ["2. install, once", "py -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128\npy -m pip install -r requirements.txt"],
         ["3. check the GPU and libraries", "py export.py --info"],
-        ["4. export (output: .\\exported)", "py export.py --weights C:\\path\\to\\best.pt"],
-        ["5. run the engine", "cd exported\npy run.py --model best.engine --source image.jpg"]],
+        ["4. export (output: .\\exported)", "py export.py --weights C:\\path\\to\\yolo26n_coco.pth"],
+        ["5. run the engine", "cd exported\npy run.py --model yolo26n_coco.engine --source image.jpg"]],
 };
 function renderCmds(box, list) {
   $(box).innerHTML = list.map(([t, c]) => `<p class="note" style="margin:10px 0 0">${t}</p><pre class="cmd">${c}<button>Copy</button></pre>`).join("");
@@ -87,7 +87,7 @@ function ready() { $("go").disabled = !(agent && agent.tensorrt && file) || (job
 // ---- file
 function setFile(f) {
   if (!f) return;
-  if (!/\.pt$/i.test(f.name)) { $("status").innerHTML = '<span class="err">Choose a .pt file.</span>'; return; }
+  if (!/\.pth$/i.test(f.name)) { $("status").innerHTML = '<span class="err">Choose a .pth file (MIT-YOLO weights).</span>'; return; }
   file = f;
   $("fname").innerHTML = `<strong>${f.name}</strong> · ${(f.size / 1e6).toFixed(1)} MB`;
   ready();
@@ -138,21 +138,22 @@ async function runExport() {
 $("go").addEventListener("click", runExport);
 
 const DESC = { onnx: "portable: any PC, server or browser", engine: "TensorRT, built for this GPU", zip: "everything in one file",
-  "names.json": "class names", "info.json": "export details + check", "run.py": "ready detection script", "README.txt": "how to run" };
+  "names.json": "class names", "info.json": "export details + check", "run.py": "ready script for this task", "README.txt": "how to run" };
 
 function showResult(j) {
   const r = j.result, v = r.verify, info = r.info;
+  const check = (m) => [m.ref !== undefined ? `${m.matched}/${m.ref} objects matched (model ${m.out})` : "",
+    m.box_px != null ? `box ${m.box_px} px` : "", m.ref !== undefined && m.score != null ? `score ${m.score}` : "", m.note || ""].filter(Boolean).join(", ");
   $("vrows").innerHTML = Object.entries(v).map(([k, m]) => `<tr><td>${k === "onnx" ? "ONNX" : "TensorRT " + info.precision.toUpperCase()}</td>` +
-    `<td class="n">${m.ref} / ${m.out}</td><td class="n">${m.matched}</td><td class="n">${m.box_px ?? "–"} px</td>` +
-    `<td class="n">${m.score ?? "–"}</td><td><span class="pill ${m.ok ? "ok" : "err"}">${m.ok ? "same" : "differs"}</span>` +
-    `${m.ms ? ` · ${m.ms} ms` : ""}</td></tr>`).join("") || '<tr><td colspan="6">no check (onnxruntime / CUDA torch missing)</td></tr>';
+    `<td>${check(m)}</td><td><span class="pill ${m.ok ? "ok" : "err"}">${m.ok ? "same" : "differs"}</span>` +
+    `${m.ms ? ` · ${m.ms} ms` : ""}</td></tr>`).join("") || '<tr><td colspan="3">no check (onnxruntime / CUDA torch missing)</td></tr>';
   const files = [...r.files].sort((a, b) => b.endsWith(".zip") - a.endsWith(".zip"));   // the zip first
   $("dl").innerHTML = files.map((f) => {
     const ext = f.endsWith(".zip") ? "zip" : f.endsWith(".onnx") ? "onnx" : f.endsWith(".engine") ? "engine" : f;
     return `<button data-f="${f}" class="${ext === "zip" ? "main" : ""}"><b>${f}</b><span>${DESC[ext] || ""}</span></button>`;
   }).join("");
   $("dl").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => download(j.id, b.dataset.f, b)));
-  $("enote").textContent = `The engine is for ${info.gpu.name || "this GPU"} (compute ${info.gpu.compute_capability || "?"}) with TensorRT ${info.tensorrt}.`;
+  $("enote").textContent = `Task: ${info.task}, input ${info.imgsz}×${info.imgsz}. The engine is for ${info.gpu.name || "this GPU"} (compute ${info.gpu.compute_capability || "?"}) with TensorRT ${info.tensorrt}.`;
   $("test").onclick = () => testInBrowser(j.id, r, info);
   $("res").hidden = false;
 }
@@ -177,7 +178,7 @@ async function download(id, f, btn) {
 async function testInBrowser(id, r, info) {
   const onnxName = r.files.find((f) => f.endsWith(".onnx"));
   const [onnx, names] = await Promise.all([fetchFile(id, onnxName).then((b) => b.arrayBuffer()), fetchFile(id, "names.json").then((b) => b.text()).then(JSON.parse)]);
-  await ModelStore.put({ onnx, names, imgsz: info.imgsz, label: info.source.replace(/\.pt$/, "") + ` (${names.length} classes)` });
+  await ModelStore.put({ onnx, names, imgsz: info.imgsz, task: info.task, label: info.source.replace(/\.pth$/, "") });
   location.href = "./?model=custom";
 }
 
@@ -186,13 +187,13 @@ $("bgpu").textContent = browserGpu();
 showCmds();
 poll();
 
-// automated check: ?autotest=<url of a .pt> exports it once the agent answers and writes the job as JSON
+// automated check: ?autotest=<url of a .pth> exports it once the agent answers and writes the job as JSON
 const autotest = new URLSearchParams(location.search).get("autotest");
 if (autotest) {
   (async () => {
     while (!agent) await new Promise((r) => setTimeout(r, 500));
     const b = await (await fetch(autotest)).blob();
-    setFile(new File([b], "best.pt"));
+    setFile(new File([b], autotest.split("/").pop()));
     await runExport();
     const pre = document.createElement("pre"); pre.id = "autotest"; pre.hidden = true;
     pre.textContent = JSON.stringify(job); document.body.appendChild(pre);
