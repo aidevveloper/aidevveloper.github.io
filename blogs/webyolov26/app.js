@@ -445,6 +445,14 @@ const drop = $("drop");
 ["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("on"); }));
 drop.addEventListener("drop", (e) => { const f = e.dataTransfer.files[0]; if (f) loadUrl(URL.createObjectURL(f)); });
 $("cam").addEventListener("click", () => (stream ? stopCam() : session && startCam()));
+// paste: an image copied anywhere (a file, a screenshot, "Copy image" in a browser) goes in with Ctrl+V; it is not kept
+document.addEventListener("paste", (e) => {
+  const it = [...(e.clipboardData?.items || [])].find((i) => i.kind === "file" && i.type.startsWith("image/"));
+  if (!it) return;
+  e.preventDefault();
+  stopCam();
+  loadUrl(URL.createObjectURL(it.getAsFile()));
+});
 
 (async function start() {
   ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
